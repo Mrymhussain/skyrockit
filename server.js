@@ -16,30 +16,38 @@ const addUserToViews = require('./middleware/addUserToViews');
 
 // CONTROLLERS
 const authCtrl = require('./controllers/authCtrl');
+const applicationsController = require('./controllers/applicationsCtrl.js');
 
 // Set the port from environment variable or default to 3000
 const port = process.env.PORT ? process.env.PORT : '3000';
 
 // Middleware to parse URL-encoded data from forms
 app.use(express.urlencoded({ extended: false }));
+
 // Middleware for using HTTP verbs such as PUT or DELETE
 app.use(methodOverride('_method'));
+
 // Morgan for logging HTTP requests
 app.use(morgan('dev'));
+
 app.use(
   session({
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: true,
-    store: MongoStore.create({ mongoUrl: process.env.MONGODB_URI }),
+    store: MongoStore.create({ mongoUrl: process.env.MONGODB_URL }),
   })
 );
 
 app.use(addUserToViews);
 
 // PUBLIC ROUTES
-app.get('/', async (req, res) => {
-  res.render('index.ejs');
+app.get('/', (req, res) => {
+  if (req.session.user) {
+    return res.redirect(`/users/${req.session.user._id}/applications`);
+  } else {
+    return res.render('index.ejs');
+  }
 });
 
 app.get('/auth/sign-up', authCtrl.signup);
@@ -47,15 +55,30 @@ app.post('/auth/sign-up', authCtrl.register);
 app.get('/auth/sign-in', authCtrl.signin);
 app.post('/auth/sign-in', authCtrl.login);
 
+// About
+app.get('/about', (req, res) => {
+  res.render('about.ejs');
+});
+
 // Customer middleware
 app.use(isSignedIn);
 
 // PRIVATE ROUTES
 app.get('/auth/sign-out', authCtrl.signout);
 
-app.get('/protected', async (req, res) => {
-  res.send(`You are logged in as ${req.session.user.username}`);
-});
+// Applications
+app.get('/users/:id/applications', applicationsController.index);
+
+app.get(
+  '/users/:id/applications/new',
+  applicationsController.newApplication
+);
+
+app.post(
+  '/users/:id/applications',
+  applicationsController.create
+);
+
 
 app.listen(port, () => {
   console.log(`The express app is ready on port ${port}!`);
