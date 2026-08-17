@@ -37,8 +37,82 @@ const create = async (req, res) => {
   }
 };
 
+const show = async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+
+    const application = user.applications.id(req.params.applicationId);
+
+    res.render('applications/show.ejs', {
+      application,
+    });
+  } catch (error) {
+    console.log(error);
+    res.redirect('/');
+  }
+};
+
+const edit = async (req, res) => {
+  try {
+    const currentUser = await User.findById(req.session.user._id);
+
+    const application = currentUser.applications.id(
+      req.params.applicationId
+    );
+
+    res.render('applications/edit.ejs', {
+      application,
+    });
+  } catch (error) {
+    console.log(error);
+    res.redirect('/');
+  }
+};
+
+const update = async (req, res) => {
+  try {
+    const currentUser = await User.findById(req.session.user._id);
+
+    const application = currentUser.applications.id(
+      req.params.applicationId
+    );
+
+    application.set(req.body);
+
+    await currentUser.save();
+
+    res.redirect(
+      `/users/${currentUser._id}/applications/${req.params.applicationId}`
+    );
+  } catch (error) {
+    console.log(error);
+    res.redirect('/');
+  }
+};
+
+const deleteApplication = async (req, res) => {
+  try {
+    const currentUser = await User.findById(req.session.user._id);
+
+    currentUser.applications
+      .id(req.params.applicationId)
+      .deleteOne();
+
+    await currentUser.save();
+
+    res.redirect(`/users/${currentUser._id}/applications`);
+  } catch (error) {
+    console.log(error);
+    res.redirect('/');
+  }
+};
+
 module.exports = {
   index,
   newApplication,
   create,
+  show,
+  edit,
+  update,
+  deleteApplication,
 };

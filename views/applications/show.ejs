@@ -1,5 +1,3 @@
-<!-- views/applications/show.ejs -->
-
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -7,17 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%= application.title %></title>
   </head>
+
   <body>
     <%- include('../partials/_navbar.ejs') %>
+
     <h1><%= application.title %> at <%= application.company %></h1>
+
     <% if (application.notes) { %>
-    <p>Notes: <%= application.notes %></p>
-    <% } %> <% if (application.postingLink) { %>
-    <a href="<%= application.postingLink %>">Visit this job posting</a>
+      <p>Notes: <%= application.notes %></p>
     <% } %>
+
+    <% if (application.postingLink) { %>
+      <a href="<%= application.postingLink %>" target="_blank">
+        Visit this job posting
+      </a>
+    <% } %>
+
     <p>The status of this application is: <%= application.status %></p>
 
-    <!-- We'll use method-override to allow us to hit a delete route: -->
+    <a href="/users/<%= user._id %>/applications/<%= application._id %>/edit">
+      Edit this application
+    </a>
+
     <form
       action="/users/<%= user._id %>/applications/<%= application._id %>?_method=DELETE"
       method="POST"

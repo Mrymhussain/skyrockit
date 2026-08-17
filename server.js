@@ -67,18 +67,45 @@ app.use(isSignedIn);
 app.get('/auth/sign-out', authCtrl.signout);
 
 // Applications
+
+// Index
 app.get('/users/:id/applications', applicationsController.index);
 
+// New
 app.get(
   '/users/:id/applications/new',
   applicationsController.newApplication
 );
 
+// Create
 app.post(
   '/users/:id/applications',
   applicationsController.create
 );
 
+// Edit
+app.get(
+  '/users/:id/applications/:applicationId/edit',
+  applicationsController.edit
+);
+
+// Show
+app.get(
+  '/users/:id/applications/:applicationId',
+  applicationsController.show
+);
+
+// Update
+app.put(
+  '/users/:id/applications/:applicationId',
+  applicationsController.update
+);
+
+// Delete
+app.delete(
+  '/users/:id/applications/:applicationId',
+  applicationsController.deleteApplication
+);
 
 app.listen(port, () => {
   console.log(`The express app is ready on port ${port}!`);
