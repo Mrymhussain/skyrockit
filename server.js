@@ -20,12 +20,15 @@ const applicationsController = require('./controllers/applicationsCtrl.js');
 
 // Set the port from environment variable or default to 3000
 const port = process.env.PORT ? process.env.PORT : '3000';
+const path = require('path');
 
 // Middleware to parse URL-encoded data from forms
 app.use(express.urlencoded({ extended: false }));
-
 // Middleware for using HTTP verbs such as PUT or DELETE
 app.use(methodOverride('_method'));
+
+// Middleware to static ---
+app.use(express.static(path.join(__dirname, 'public')));
 
 // Morgan for logging HTTP requests
 app.use(morgan('dev'));

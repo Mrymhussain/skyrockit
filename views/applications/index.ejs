@@ -4,39 +4,36 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Your Apps</title>
+
+    <link rel="stylesheet" href="/stylesheets/style.css" />
   </head>
 
   <body>
     <%- include('../partials/_navbar.ejs') %>
 
-    <h1>Your Apps</h1>
+    <div class="all-apps-body">
+      <div class="all-apps-header">
+        <h1>Your Apps</h1>
 
-    <a href="/users/<%= user._id %>/applications/new">Add an App</a>
+        <a
+          class="add-app-link"
+          href="/users/<%= user._id %>/applications/new"
+        >
+          Add an App
+        </a>
+      </div>
 
-    <ul>
-      <% applications.forEach((application) => { %>
-        <li>
-          <h2>
-            <a href="/users/<%= user._id %>/applications/<%= application._id %>">
-              <%= application.company %>
-            </a>
-          </h2>
-
-          <p><%= application.title %></p>
-
-          <% if (application.notes) { %>
-            <p>Notes: <%= application.notes %></p>
-          <% } %>
-
-          <% if (application.postingLink) { %>
-            <a href="<%= application.postingLink %>" target="_blank">
-              View Job Posting
-            </a>
-          <% } %>
-
-          <p>Current Status: <%= application.status %></p>
-        </li>
-      <% }) %>
-    </ul>
+      <ul>
+        <% applications.forEach((application) => { %>
+          <a
+            href="/users/<%= user._id %>/applications/<%= application._id %>"
+          >
+            <li>
+              <%= application.title %> at <%= application.company %>
+            </li>
+          </a>
+        <% }) %>
+      </ul>
+    </div>
   </body>
 </html>
